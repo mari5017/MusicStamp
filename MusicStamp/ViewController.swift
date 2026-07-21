@@ -29,7 +29,24 @@ final class ViewController: UIViewController {
     @IBOutlet weak var addButton: UIButton?
     @IBOutlet weak var remainingAddLabel: UILabel?
     @IBOutlet weak var remainingDeleteLabel: UILabel?
+    private lazy var userSearchButton: UIButton = {
+        var configuration = UIButton.Configuration.filled()
+        configuration.title = "ユーザー検索"
+        let button = UIButton(configuration: configuration)
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.addTarget(self, action: #selector(didTapUserSearchButton), for: .touchUpInside)
+        return button
+    }()
 
+    @objc private func didTapUserSearchButton() {
+        let searchVC = UserSearchViewController()
+        searchVC.onUserSelected = { [weak self] user in
+            // ここに「選択後どうするか」を書く（プロフィール表示・フォローなど）
+            print("選択されたユーザー: \(user.userName)")
+        }
+        let nav = UINavigationController(rootViewController: searchVC)
+        self.present(nav, animated: true)
+    }
     private lazy var collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
         layout.scrollDirection = .vertical
@@ -212,6 +229,15 @@ final class ViewController: UIViewController {
             collectionView.leadingAnchor.constraint(equalTo: safeArea.leadingAnchor, constant: Constants.sideInset),
             collectionView.trailingAnchor.constraint(equalTo: safeArea.trailingAnchor, constant: -Constants.sideInset),
             collectionView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -Constants.bottomSpacing)
+        ])
+    }
+    private func configureUserSearchButton() {
+        guard userSearchButton.superview == nil else { return }
+        view.addSubview(userSearchButton)
+        let safeArea = view.safeAreaLayoutGuide
+        NSLayoutConstraint.activate([
+            userSearchButton.topAnchor.constraint(equalTo: safeArea.topAnchor, constant: 12),
+            userSearchButton.trailingAnchor.constraint(equalTo: safeArea.trailingAnchor, constant: -Constants.sideInset)
         ])
     }
 

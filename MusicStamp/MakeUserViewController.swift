@@ -83,14 +83,14 @@ class MakeUserViewController: KeyboardAvoidingViewController {
         }
     }
     
+    func goToHome(){
+        performSegue(withIdentifier: "toHome", sender: nil)
+    }
+    
     @IBAction func tappedSignUpButton(_ sender: Any) {
         if emailTextField.text != nil && passwordTextField.text != nil{
             createUser(emailText: emailTextField.text!, passwordText: passwordTextField.text!)
         }
-    }
-    
-    @IBAction func toLoginButton(_ sender: Any) {
-        self.performSegue(withIdentifier: "toLogin", sender: nil)
     }
 }
 

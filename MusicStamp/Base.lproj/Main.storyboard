@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="24412" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="9St-Eu-8PP">
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="24412" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="zsj-jP-E4S">
     <device id="retina6_12" orientation="portrait" appearance="light"/>
     <dependencies>
         <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24405"/>
@@ -67,7 +67,6 @@
                                 <state key="normal" title="Button"/>
                                 <buttonConfiguration key="configuration" style="plain" title="アカウント済の方"/>
                                 <connections>
-                                    <action selector="toLoginButton:" destination="9St-Eu-8PP" eventType="touchUpInside" id="Mm3-w2-9Oh"/>
                                     <segue destination="ZqW-wH-6d7" kind="show" identifier="toLogin" id="EtH-0X-gcy"/>
                                 </connections>
                             </button>
@@ -85,12 +84,12 @@
                         <outlet property="emailTextField" destination="R9k-Xl-9vv" id="mQt-gS-tVa"/>
                         <outlet property="passwordTextField" destination="v84-tT-aCn" id="okd-Ea-aUb"/>
                         <outlet property="userNameTextField" destination="Xls-cO-0kZ" id="hhE-Ub-bLZ"/>
-                        <segue destination="BYZ-38-t0r" kind="modal" identifier="toHome" id="YIV-ar-odP"/>
+                        <segue destination="zsj-jP-E4S" kind="modal" identifier="toHome" id="YIV-ar-odP"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="jyl-Hz-iyr" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-456" y="151"/>
+            <point key="canvasLocation" x="-1517" y="151"/>
         </scene>
         <!--Approve User View Controller-->
         <scene sceneID="gPm-Ff-1Nd">
@@ -156,9 +155,9 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="IDb-mI-tvp" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="376" y="151"/>
+            <point key="canvasLocation" x="-691" y="131"/>
         </scene>
-        <!--View Controller-->
+        <!--Item-->
         <scene sceneID="tne-QT-ifu">
             <objects>
                 <viewController modalPresentationStyle="fullScreen" id="BYZ-38-t0r" customClass="ViewController" customModule="MusicStamp" customModuleProvider="target" sceneMemberID="viewController">
@@ -192,7 +191,7 @@
                                 <nil key="highlightedColor"/>
                             </label>
                             <button opaque="NO" contentMode="scaleToFill" fixedFrame="YES" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="bY8-EC-yoY">
-                                <rect key="frame" x="146" y="750" width="100" height="34"/>
+                                <rect key="frame" x="146" y="735" width="100" height="34"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                                 <color key="tintColor" red="0.79000474691390987" green="0.43179281998067093" blue="0.53111198731013354" alpha="1" colorSpace="custom" customColorSpace="displayP3"/>
                                 <state key="normal" title="曲を追加"/>
@@ -208,6 +207,7 @@
                             <constraint firstAttribute="bottom" secondItem="9Uy-CG-pmj" secondAttribute="bottom" constant="19" id="ZTF-aD-zfK"/>
                         </constraints>
                     </view>
+                    <tabBarItem key="tabBarItem" title="Item" id="1na-Bg-jB6"/>
                     <navigationItem key="navigationItem" id="oeb-vx-bVV"/>
                     <connections>
                         <outlet property="addButton" destination="bY8-EC-yoY" id="brm-2V-iZM"/>
@@ -217,6 +217,77 @@
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="dkx-z0-nzr" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1991.6030534351144" y="130.98591549295776"/>
+        </scene>
+        <!--Item-->
+        <scene sceneID="Ms0-Mi-0EX">
+            <objects>
+                <viewController id="Po7-KI-Cbm" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="HOc-om-4c1">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <button opaque="NO" contentMode="scaleToFill" fixedFrame="YES" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="zZf-3L-CVh">
+                                <rect key="frame" x="322" y="59" width="35" height="35"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                <state key="normal" title="Button"/>
+                                <buttonConfiguration key="configuration" style="plain" title="+"/>
+                                <connections>
+                                    <segue destination="h1j-BZ-hIA" kind="presentation" id="lrU-jG-KRH"/>
+                                </connections>
+                            </button>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="cRP-a8-x2P"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                    </view>
+                    <tabBarItem key="tabBarItem" title="Item" id="qyf-PX-2je"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="xIu-ic-4ZH" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1991.6030534351144" y="831.69014084507046"/>
+        </scene>
+        <!--User Search View Controller-->
+        <scene sceneID="1OF-gB-8El">
+            <objects>
+                <viewController id="h1j-BZ-hIA" customClass="UserSearchViewController" customModule="MusicStamp" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="uWE-CF-Qaq">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="783"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <searchBar contentMode="redraw" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="3pF-qC-Cm8">
+                                <rect key="frame" x="16" y="740" width="361" height="44"/>
+                                <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMaxY="YES"/>
+                                <textInputTraits key="textInputTraits"/>
+                                <connections>
+                                    <outlet property="delegate" destination="h1j-BZ-hIA" id="wuB-Om-GQ3"/>
+                                </connections>
+                            </searchBar>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="dv0-sD-yr1"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                    </view>
+                    <navigationItem key="navigationItem" id="INT-0i-fsn"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="JCp-Qh-94D" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="2759.5419847328244" y="850"/>
+        </scene>
+        <!--Tab Bar Controller-->
+        <scene sceneID="crP-Nl-NzJ">
+            <objects>
+                <tabBarController automaticallyAdjustsScrollViewInsets="NO" modalPresentationStyle="fullScreen" id="zsj-jP-E4S" sceneMemberID="viewController">
+                    <toolbarItems/>
+                    <tabBar key="tabBar" contentMode="scaleToFill" insetsLayoutMarginsFromSafeArea="NO" id="VeM-Pg-M5s">
+                        <autoresizingMask key="autoresizingMask"/>
+                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                    </tabBar>
+                    <connections>
+                        <segue destination="BYZ-38-t0r" kind="relationship" relationship="viewControllers" id="wnU-9L-Elg"/>
+                        <segue destination="Po7-KI-Cbm" kind="relationship" relationship="viewControllers" id="xGg-OX-Zg2"/>
+                    </connections>
+                </tabBarController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="TOK-sa-WhP" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="1064.885496183206" y="130.98591549295776"/>
         </scene>
