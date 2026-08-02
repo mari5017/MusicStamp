@@ -44,7 +44,8 @@ class MakeUserViewController: KeyboardAvoidingViewController {
     
     func createUser(emailText: String, passwordText: String) {
 
-        Auth.auth().createUser(withEmail: emailText, password: passwordText) { authResult, error in
+        Auth.auth().createUser(withEmail: emailText, password: passwordText) { [weak self] authResult, error in
+            guard let self else { return }
 
             // エラーチェック
             if let error = error {
@@ -74,19 +75,10 @@ class MakeUserViewController: KeyboardAvoidingViewController {
                     }
 
                     print("Firestore保存成功")
-
-                    // メインスレッドで画面遷移
-                    DispatchQueue.main.async {
-                        self.performSegue(withIdentifier: "toHome", sender: nil)
-                    }
                 }
         }
     }
-    
-    func goToHome(){
-        performSegue(withIdentifier: "toHome", sender: nil)
-    }
-    
+
     @IBAction func tappedSignUpButton(_ sender: Any) {
         if emailTextField.text != nil && passwordTextField.text != nil{
             createUser(emailText: emailTextField.text!, passwordText: passwordTextField.text!)

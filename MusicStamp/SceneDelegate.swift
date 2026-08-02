@@ -49,7 +49,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let window else { return }
 
         let shouldShowHome = user != nil
-        let isShowingHome = window.rootViewController is ViewController
+        let isShowingHome = window.rootViewController is UITabBarController
 
         if shouldShowHome == isShowingHome {
             return
@@ -62,7 +62,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let storyboard = UIStoryboard(name: "Main", bundle: nil)
 
         if user != nil {
-            return storyboard.instantiateViewController(withIdentifier: "Home")
+            if let homeViewController = storyboard.instantiateInitialViewController() {
+                return homeViewController
+            }
         }
 
         return storyboard.instantiateViewController(withIdentifier: "MakeUser")

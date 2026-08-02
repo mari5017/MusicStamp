@@ -50,10 +50,7 @@ class ApproveUserViewController: KeyboardAvoidingViewController {
             }
 
             DispatchQueue.main.async {
-                let makeUserVC = self.presentingViewController as? MakeUserViewController
-                self.dismiss(animated: true) {
-                    makeUserVC?.goToHome()
-                }
+                self.dismiss(animated: true)
             }
         }
     }

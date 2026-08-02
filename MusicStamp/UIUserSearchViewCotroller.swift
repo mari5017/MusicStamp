@@ -16,6 +16,7 @@ final class UserSearchViewController: UIViewController {
 
     var onUserSelected: ((SearchedUser) -> Void)?
 
+    private let db = Firestore.firestore()
     private let searchBar = UISearchBar()
     private let tableView = UITableView(frame: .zero, style: .insetGrouped)
     private let emptyStateLabel = UILabel()
@@ -113,7 +114,7 @@ final class UserSearchViewController: UIViewController {
 
         let currentUserID = Auth.auth().currentUser?.uid
 
-        Firestore.firestore().collection("users")
+        db.collection("users")
             .limit(to: 30)
             .getDocuments { [weak self] snapshot, error in
                 guard let self else { return }
@@ -148,43 +149,72 @@ final class UserSearchViewController: UIViewController {
     private func performSearch(with query: String) {
         let userName = query.trimmingCharacters(in: .whitespacesAndNewlines)
         searchWorkItem?.cancel()
+
         guard !userName.isEmpty else {
             isSearching = false
-            // ここでおすすめ一覧を再表示する（reloadData など）
+            searchResults = []
+            loadingIndicator.stopAnimating()
+            updateEmptyState()
+            tableView.reloadData()
             return
         }
+
+        isSearching = true
+        loadingIndicator.startAnimating()
+        emptyStateLabel.isHidden = true
+
         let workItem = DispatchWorkItem { [weak self] in
             self?.fetchUsers(byUserName: userName)
         }
         searchWorkItem = workItem
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: workItem)
     }
-    private func fetchRecommendedUsers() {
-        db.collection("users").getDocuments { [weak self] snapshot, error in
-            guard let self, let documents = snapshot?.documents else { return }
-            let currentUID = Auth.auth().currentUser?.uid
-            self.recommendedUsers = documents.compactMap { doc -> User? in
-                guard doc.documentID != currentUID else { return nil } // 自分自身は除外
-                return User(from: doc)
-            }
-            self.tableView.reloadData()
-        }
-    }
 
-    private var currentUsers: [User] {
-        isSearching ? results : recommendedUsers
-    }
     private func fetchUsers(byUserName userName: String) {
+        let currentUserID = Auth.auth().currentUser?.uid
+        let end = userName + "\u{f8ff}"
+
         db.collection("users")
             .whereField("userName", isGreaterThanOrEqualTo: userName)
-            .whereField("userName", isLessThanOrEqualTo: userName + "\u{f8ff}")
+            .whereField("userName", isLessThanOrEqualTo: end)
+            .limit(to: 30)
             .getDocuments { [weak self] snapshot, error in
-                guard let self, let documents = snapshot?.documents else { return }
-                self.results = documents.compactMap { User(from: $0) }
-                self.isSearching = true
-                self.tableView.reloadData()
+                guard let self else { return }
+
+                DispatchQueue.main.async {
+                    self.loadingIndicator.stopAnimating()
+
+                    if let error {
+                        self.searchResults = []
+                        self.emptyStateLabel.text = "検索に失敗しました。\n\(error.localizedDescription)"
+                        self.emptyStateLabel.isHidden = false
+                        self.tableView.reloadData()
+                        return
+                    }
+
+                    let users = (snapshot?.documents ?? []).compactMap { document -> SearchedUser? in
+                        if document.documentID == currentUserID {
+                            return nil
+                        }
+
+                        let name = document.data()["userName"] as? String ?? "名前未設定"
+                        return SearchedUser(userID: document.documentID, userName: name)
+                    }
+
+                    self.searchResults = users
+
+                    if users.isEmpty {
+                        self.emptyStateLabel.text = "ユーザーが見つかりませんでした"
+                        self.emptyStateLabel.isHidden = false
+                    } else {
+                        self.emptyStateLabel.isHidden = true
+                    }
+
+                    self.tableView.reloadData()
+                }
             }
     }
+
     private func updateEmptyState() {
         if isSearching {
             emptyStateLabel.isHidden = !searchResults.isEmpty
@@ -231,7 +261,8 @@ extension UserSearchViewController: UITableViewDataSource, UITableViewDelegate {
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: "UserSearchResultCell", for: indexPath)
-        let user = currentUsers[indexPath.row]
+        let user = displayedUsers[indexPath.row]
+
         var content = cell.defaultContentConfiguration()
         content.text = user.userName
         content.secondaryText = "UserID: \(user.userID)"
@@ -239,13 +270,14 @@ extension UserSearchViewController: UITableViewDataSource, UITableViewDelegate {
         content.secondaryTextProperties.font = .systemFont(ofSize: 13, weight: .regular)
         content.secondaryTextProperties.color = .secondaryLabel
         cell.contentConfiguration = content
-        cell.backgroundColor = .clear
+        cell.backgroundColor = .secondarySystemGroupedBackground
         cell.accessoryType = .disclosureIndicator
         return cell
     }
+
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
-        let user = currentUsers[indexPath.row]
+        let user = displayedUsers[indexPath.row]
         onUserSelected?(user)
         dismiss(animated: true)
     }
