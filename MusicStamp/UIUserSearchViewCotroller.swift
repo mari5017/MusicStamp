@@ -278,7 +278,13 @@ extension UserSearchViewController: UITableViewDataSource, UITableViewDelegate {
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         let user = displayedUsers[indexPath.row]
-        onUserSelected?(user)
-        dismiss(animated: true)
+        let profileViewController = UIProfileViewController(user: user)
+
+        if let navigationController {
+            navigationController.pushViewController(profileViewController, animated: true)
+        } else {
+            let modalNavigationController = UINavigationController(rootViewController: profileViewController)
+            present(modalNavigationController, animated: true)
+        }
     }
 }

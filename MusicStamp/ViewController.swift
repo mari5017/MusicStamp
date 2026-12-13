@@ -6,10 +6,14 @@
 //
 
 import AVFAudio
+import FirebaseAuth
+import FirebaseFirestore
 import MusicKit
 import UIKit
 
 final class ViewController: UIViewController {
+
+    private let db = Firestore.firestore()
 
     private enum Constants {
         static let maxSongs = 5
@@ -40,10 +44,6 @@ final class ViewController: UIViewController {
 
     @objc private func didTapUserSearchButton() {
         let searchVC = UserSearchViewController()
-        searchVC.onUserSelected = { [weak self] user in
-            // ここに「選択後どうするか」を書く（プロフィール表示・フォローなど）
-            print("選択されたユーザー: \(user.userName)")
-        }
         let nav = UINavigationController(rootViewController: searchVC)
         self.present(nav, animated: true)
     }
@@ -69,6 +69,12 @@ final class ViewController: UIViewController {
     private let backgroundImageView = UIImageView()
     private let backgroundGradient = CAGradientLayer()
     private var songs: [StickerSong] = []
+    private var musicCollectionListener: ListenerRegistration?
+    private var listeningMusicCollectionUserID: String?
+    private var sentExchangeRequestsListener: ListenerRegistration?
+    private var listeningSentExchangeRequestsUserID: String?
+    private var processedExchangeRequestIDs = Set<String>()
+    private var syncingExchangeRequestIDs = Set<String>()
     private var deleteCount = 0
     private var audioPlayer: AVAudioPlayer?
     private var playbackTask: Task<Void, Never>?
@@ -82,16 +88,22 @@ final class ViewController: UIViewController {
         configureStatusLabels()
         configureAddButton()
         configureCollectionView()
+        startListeningForMusicCollection()
+        startListeningForAcceptedExchangeRequests()
         reloadHomeScreen()
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        startListeningForMusicCollection()
+        startListeningForAcceptedExchangeRequests()
         reloadHomeScreen()
     }
 
     deinit {
         playbackTask?.cancel()
+        musicCollectionListener?.remove()
+        sentExchangeRequestsListener?.remove()
         NotificationCenter.default.removeObserver(self)
     }
 
@@ -294,6 +306,7 @@ final class ViewController: UIViewController {
         }
 
         songs.append(song)
+        saveSongToFirestore(song)
         Task {
             await PreviewAudioLoader.shared.preload(url: song.previewURL)
         }
@@ -339,8 +352,204 @@ final class ViewController: UIViewController {
         }
 
         songs.remove(at: indexPath.item)
+        deleteSongFromFirestore(deletedSong)
         deleteCount += 1
         reloadHomeScreen()
+    }
+
+    private func saveSongToFirestore(_ song: StickerSong) {
+        guard let currentUserID = Auth.auth().currentUser?.uid else { return }
+
+        let songData: [String: Any] = [
+            "songID": song.id,
+            "title": song.title,
+            "artistName": song.artistName,
+            "artworkURL": song.artworkURL?.absoluteString ?? "",
+            "previewURL": song.previewURL?.absoluteString ?? "",
+            "updatedAt": FieldValue.serverTimestamp()
+        ]
+
+        db.collection("users")
+            .document(currentUserID)
+            .collection("musicCollection")
+            .document(firestoreDocumentID(for: song.id))
+            .setData(songData)
+    }
+
+    private func deleteSongFromFirestore(_ song: StickerSong) {
+        guard let currentUserID = Auth.auth().currentUser?.uid else { return }
+
+        db.collection("users")
+            .document(currentUserID)
+            .collection("musicCollection")
+            .document(firestoreDocumentID(for: song.id))
+            .delete()
+    }
+
+    private func firestoreDocumentID(for songID: String) -> String {
+        songID.replacingOccurrences(of: "/", with: "_")
+    }
+
+    private func startListeningForMusicCollection() {
+        guard let currentUserID = Auth.auth().currentUser?.uid else {
+            musicCollectionListener?.remove()
+            musicCollectionListener = nil
+            listeningMusicCollectionUserID = nil
+            songs = []
+            reloadHomeScreen()
+            return
+        }
+
+        guard listeningMusicCollectionUserID != currentUserID || musicCollectionListener == nil else {
+            return
+        }
+
+        musicCollectionListener?.remove()
+        listeningMusicCollectionUserID = currentUserID
+        musicCollectionListener = db.collection("users")
+            .document(currentUserID)
+            .collection("musicCollection")
+            .addSnapshotListener { [weak self] snapshot, error in
+                DispatchQueue.main.async {
+                    guard let self,
+                          self.listeningMusicCollectionUserID == currentUserID,
+                          error == nil else {
+                        return
+                    }
+
+                    self.songs = (snapshot?.documents ?? []).compactMap { document in
+                        let data = document.data()
+                        let title = (data["title"] as? String ?? "")
+                            .trimmingCharacters(in: .whitespacesAndNewlines)
+                        guard !title.isEmpty else { return nil }
+
+                        return StickerSong(
+                            id: data["songID"] as? String ?? document.documentID,
+                            title: title,
+                            artistName: data["artistName"] as? String ?? "",
+                            artworkURL: URL(string: data["artworkURL"] as? String ?? ""),
+                            previewURL: URL(string: data["previewURL"] as? String ?? "")
+                        )
+                    }
+                    .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+                    self.reloadHomeScreen()
+                }
+            }
+    }
+
+    private func startListeningForAcceptedExchangeRequests() {
+        guard let currentUserID = Auth.auth().currentUser?.uid else {
+            sentExchangeRequestsListener?.remove()
+            sentExchangeRequestsListener = nil
+            listeningSentExchangeRequestsUserID = nil
+            processedExchangeRequestIDs = []
+            syncingExchangeRequestIDs = []
+            return
+        }
+
+        guard listeningSentExchangeRequestsUserID != currentUserID || sentExchangeRequestsListener == nil else {
+            return
+        }
+
+        sentExchangeRequestsListener?.remove()
+        listeningSentExchangeRequestsUserID = currentUserID
+        processedExchangeRequestIDs = Set(
+            UserDefaults.standard.stringArray(forKey: processedExchangeRequestIDsKey(for: currentUserID)) ?? []
+        )
+        syncingExchangeRequestIDs = []
+
+        sentExchangeRequestsListener = db.collection("songExchangeRequests")
+            .whereField("fromUserID", isEqualTo: currentUserID)
+            .addSnapshotListener { [weak self] snapshot, error in
+                DispatchQueue.main.async {
+                    guard let self, error == nil else { return }
+
+                    for document in snapshot?.documents ?? [] {
+                        self.applyAcceptedExchangeIfNeeded(
+                            document: document,
+                            currentUserID: currentUserID
+                        )
+                    }
+                }
+            }
+    }
+
+    private func applyAcceptedExchangeIfNeeded(
+        document: QueryDocumentSnapshot,
+        currentUserID: String
+    ) {
+        let data = document.data()
+        guard (data["status"] as? String ?? "").lowercased() == "accepted",
+              !processedExchangeRequestIDs.contains(document.documentID),
+              !syncingExchangeRequestIDs.contains(document.documentID),
+              let requestedSongData = data["requestedSong"] as? [String: Any],
+              let acceptedSongData = data["acceptedSong"] as? [String: Any],
+              let requestedSong = stickerSong(from: requestedSongData),
+              let acceptedSong = stickerSong(from: acceptedSongData) else {
+            return
+        }
+
+        syncingExchangeRequestIDs.insert(document.documentID)
+
+        let musicCollection = db.collection("users")
+            .document(currentUserID)
+            .collection("musicCollection")
+        var requestedSongFirestoreData = firestoreData(for: requestedSong)
+        requestedSongFirestoreData["updatedAt"] = FieldValue.serverTimestamp()
+
+        let batch = db.batch()
+        batch.setData(
+            requestedSongFirestoreData,
+            forDocument: musicCollection.document(firestoreDocumentID(for: requestedSong.id))
+        )
+        if requestedSong.id != acceptedSong.id {
+            batch.deleteDocument(
+                musicCollection.document(firestoreDocumentID(for: acceptedSong.id))
+            )
+        }
+
+        batch.commit { [weak self] error in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.syncingExchangeRequestIDs.remove(document.documentID)
+
+                guard error == nil else { return }
+                self.processedExchangeRequestIDs.insert(document.documentID)
+                UserDefaults.standard.set(
+                    Array(self.processedExchangeRequestIDs),
+                    forKey: self.processedExchangeRequestIDsKey(for: currentUserID)
+                )
+            }
+        }
+    }
+
+    private func stickerSong(from data: [String: Any]) -> StickerSong? {
+        let songID = (data["songID"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let title = (data["title"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let artistName = (data["artistName"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !songID.isEmpty, !title.isEmpty, !artistName.isEmpty else { return nil }
+
+        return StickerSong(
+            id: songID,
+            title: title,
+            artistName: artistName,
+            artworkURL: URL(string: data["artworkURL"] as? String ?? ""),
+            previewURL: URL(string: data["previewURL"] as? String ?? "")
+        )
+    }
+
+    private func firestoreData(for song: StickerSong) -> [String: Any] {
+        [
+            "songID": song.id,
+            "title": song.title,
+            "artistName": song.artistName,
+            "artworkURL": song.artworkURL?.absoluteString ?? "",
+            "previewURL": song.previewURL?.absoluteString ?? ""
+        ]
+    }
+
+    private func processedExchangeRequestIDsKey(for userID: String) -> String {
+        "processedSongExchangeRequestIDs.\(userID)"
     }
 
     private func reloadHomeScreen() {

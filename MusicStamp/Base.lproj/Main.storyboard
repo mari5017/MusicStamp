@@ -168,12 +168,6 @@
                             <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="C2i-Rg-wEA">
                                 <rect key="frame" x="16" y="72" width="361" height="660"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
-                                <subviews>
-                                    <stackView opaque="NO" contentMode="scaleToFill" fixedFrame="YES" axis="vertical" spacing="16" translatesAutoresizingMaskIntoConstraints="NO" id="dXF-aO-HSo">
-                                        <rect key="frame" x="15" y="10" width="321" height="620"/>
-                                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
-                                    </stackView>
-                                </subviews>
                                 <viewLayoutGuide key="contentLayoutGuide" id="A1c-CS-HVS"/>
                                 <viewLayoutGuide key="frameLayoutGuide" id="M1j-PO-YQY"/>
                             </scrollView>
@@ -185,7 +179,7 @@
                                 <nil key="highlightedColor"/>
                             </label>
                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" ambiguous="YES" text="Label" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="9Uy-CG-pmj">
-                                <rect key="frame" x="175" y="812" width="42" height="21"/>
+                                <rect key="frame" x="175" y="812.66666666666663" width="42" height="20.333333333333371"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="17"/>
                                 <nil key="textColor"/>
                                 <nil key="highlightedColor"/>
@@ -213,21 +207,97 @@
                         <outlet property="addButton" destination="bY8-EC-yoY" id="brm-2V-iZM"/>
                         <outlet property="remainingAddLabel" destination="lhn-jF-jgE" id="BCq-nz-Nd7"/>
                         <outlet property="remainingDeleteLabel" destination="9Uy-CG-pmj" id="2wv-d7-9yv"/>
-                        <outlet property="songListStackView" destination="dXF-aO-HSo" id="pw7-ku-W6G"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="dkx-z0-nzr" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="1991.6030534351144" y="130.98591549295776"/>
         </scene>
-        <!--Item-->
+        <!--通知-->
         <scene sceneID="Ms0-Mi-0EX">
             <objects>
-                <viewController id="Po7-KI-Cbm" sceneMemberID="viewController">
+                <viewController id="Po7-KI-Cbm" customClass="UIProfileViewController" customModule="MusicStamp" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="HOc-om-4c1">
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
+                            <button opaque="NO" contentMode="scaleToFill" fixedFrame="YES" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="xY5-UC-hd0">
+                                <rect key="frame" x="266" y="-408" width="40" height="467"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                <state key="normal" title="Button"/>
+                                <buttonConfiguration key="configuration" style="plain" title="♡"/>
+                            </button>
+                            <button opaque="NO" contentMode="scaleToFill" fixedFrame="YES" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="VKr-ka-BQI">
+                                <rect key="frame" x="-3006" y="59" width="3273" height="35"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                <state key="normal" title="Button"/>
+                                <buttonConfiguration key="configuration" style="plain" title="♡"/>
+                            </button>
+                            <button opaque="NO" contentMode="scaleToFill" fixedFrame="YES" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="e1n-c0-tpo">
+                                <rect key="frame" x="266" y="-575" width="40" height="634"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                <state key="normal" title="Button"/>
+                                <buttonConfiguration key="configuration" style="plain" title="♡"/>
+                            </button>
+                            <button opaque="NO" contentMode="scaleToFill" fixedFrame="YES" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="KeP-Qc-PXX">
+                                <rect key="frame" x="275" y="55" width="48" height="43"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                <state key="normal" title="Button"/>
+                                <buttonConfiguration key="configuration" style="plain" title="♡"/>
+                                <connections>
+                                    <action selector="didTapFriendRequestsButton:" destination="Po7-KI-Cbm" eventType="touchUpInside" id="rg2-Ey-Aj6"/>
+                                </connections>
+                            </button>
+                            <imageView contentMode="scaleToFill" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="fmb-g2-0Fx">
+                                <rect key="frame" x="36" y="106" width="321" height="620"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                            </imageView>
+                            <collectionView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" fixedFrame="YES" alwaysBounceVertical="YES" dataMode="prototypes" translatesAutoresizingMaskIntoConstraints="NO" id="fmc-R0-lQJ">
+                                <rect key="frame" x="36" y="106" width="321" height="620"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                <collectionViewFlowLayout key="collectionViewLayout" minimumLineSpacing="16" minimumInteritemSpacing="12" id="fml-Tn-pQN">
+                                    <size key="itemSize" width="95" height="169"/>
+                                    <size key="headerReferenceSize" width="0.0" height="0.0"/>
+                                    <size key="footerReferenceSize" width="0.0" height="0.0"/>
+                                    <inset key="sectionInset" minX="0.0" minY="0.0" maxX="0.0" maxY="0.0"/>
+                                </collectionViewFlowLayout>
+                            </collectionView>
+                            <tableView hidden="YES" clipsSubviews="YES" contentMode="scaleToFill" fixedFrame="YES" alwaysBounceVertical="YES" dataMode="prototypes" style="insetGrouped" separatorStyle="default" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="28" estimatedSectionHeaderHeight="28" sectionFooterHeight="28" estimatedSectionFooterHeight="28" translatesAutoresizingMaskIntoConstraints="NO" id="frt-p8-GkV">
+                                <rect key="frame" x="36" y="152" width="321" height="574"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                            </tableView>
+                            <label hidden="YES" opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" fixedFrame="YES" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="fel-Wc-5Ui">
+                                <rect key="frame" x="52" y="382" width="289" height="64"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                <fontDescription key="fontDescription" type="system" weight="medium" pointSize="16"/>
+                                <color key="textColor" red="0.42999999999999999" green="0.41999999999999998" blue="0.47999999999999998" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                            <activityIndicatorView opaque="NO" contentMode="scaleToFill" fixedFrame="YES" style="whiteLarge" translatesAutoresizingMaskIntoConstraints="NO" id="fli-WF-BB3">
+                                <rect key="frame" x="176" y="401" width="40" height="40"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                            </activityIndicatorView>
+                            <button opaque="NO" contentMode="scaleToFill" fixedFrame="YES" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="fic-MA-ML4">
+                                <rect key="frame" x="36" y="106" width="164" height="38"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                <state key="normal" title="音楽シールに戻る"/>
+                                <buttonConfiguration key="configuration" style="tinted" title="音楽シールに戻る" cornerStyle="capsule"/>
+                                <connections>
+                                    <action selector="didTapInboxContentButton:" destination="Po7-KI-Cbm" eventType="touchUpInside" id="fca-cY-8rP"/>
+                                </connections>
+                            </button>
+                            <button opaque="NO" contentMode="scaleToFill" fixedFrame="YES" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="ElU-Zr-Bhp">
+                                <rect key="frame" x="239" y="59" width="40" height="35"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                <state key="normal" title="Button"/>
+                                <buttonConfiguration key="configuration" style="plain" title="♩"/>
+                                <connections>
+                                    <action selector="didTapSongExchangeRequestsButton:" destination="Po7-KI-Cbm" eventType="touchUpInside" id="exn-Z0-P0j"/>
+                                </connections>
+                            </button>
                             <button opaque="NO" contentMode="scaleToFill" fixedFrame="YES" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="zZf-3L-CVh">
                                 <rect key="frame" x="322" y="59" width="35" height="35"/>
                                 <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
@@ -241,7 +311,16 @@
                         <viewLayoutGuide key="safeArea" id="cRP-a8-x2P"/>
                         <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                     </view>
-                    <tabBarItem key="tabBarItem" title="Item" id="qyf-PX-2je"/>
+                    <tabBarItem key="tabBarItem" title="通知" id="qyf-PX-2je"/>
+                    <connections>
+                        <outlet property="friendMusicBackgroundImageView" destination="fmb-g2-0Fx" id="fob-bG-RZ0"/>
+                        <outlet property="friendMusicCollectionView" destination="fmc-R0-lQJ" id="foc-fU-cwP"/>
+                        <outlet property="friendRequestsTableView" destination="frt-p8-GkV" id="fot-BG-Ue9"/>
+                        <outlet property="inboxContentButton" destination="fic-MA-ML4" id="fob-kB-aD6"/>
+                        <outlet property="inboxEmptyStateLabel" destination="fel-Wc-5Ui" id="foe-5s-eQ4"/>
+                        <outlet property="inboxLoadingIndicator" destination="fli-WF-BB3" id="foi-17-NyN"/>
+                        <segue destination="6fY-if-Wq4" kind="presentation" identifier="ShowFriendSongDetail" id="2if-V5-6DU"/>
+                    </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="xIu-ic-4ZH" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
@@ -254,16 +333,6 @@
                     <view key="view" contentMode="scaleToFill" id="uWE-CF-Qaq">
                         <rect key="frame" x="0.0" y="0.0" width="393" height="783"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                        <subviews>
-                            <searchBar contentMode="redraw" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="3pF-qC-Cm8">
-                                <rect key="frame" x="16" y="740" width="361" height="44"/>
-                                <autoresizingMask key="autoresizingMask" widthSizable="YES" flexibleMaxY="YES"/>
-                                <textInputTraits key="textInputTraits"/>
-                                <connections>
-                                    <outlet property="delegate" destination="h1j-BZ-hIA" id="wuB-Om-GQ3"/>
-                                </connections>
-                            </searchBar>
-                        </subviews>
                         <viewLayoutGuide key="safeArea" id="dv0-sD-yr1"/>
                         <color key="backgroundColor" systemColor="systemBackgroundColor"/>
                     </view>
@@ -273,18 +342,79 @@
             </objects>
             <point key="canvasLocation" x="2759.5419847328244" y="850"/>
         </scene>
+        <!--Friend Song Detail View Controller-->
+        <scene sceneID="io6-Ig-gtS">
+            <objects>
+                <viewController id="6fY-if-Wq4" customClass="FriendSongDetailViewController" customModule="MusicStamp" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="mAq-OK-yiM">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="783"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <view contentMode="scaleToFill" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="EU3-xg-Kaa" customClass="MusicStickerView" customModule="MusicStamp">
+                                <rect key="frame" x="31" y="20" width="330" height="729"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                                <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                                <userDefinedRuntimeAttributes>
+                                    <userDefinedRuntimeAttribute type="number" keyPath="recordVerticalOffset">
+                                        <integer key="value" value="60"/>
+                                    </userDefinedRuntimeAttribute>
+                                    <userDefinedRuntimeAttribute type="number" keyPath="recordHorizontalOffset">
+                                        <integer key="value" value="110"/>
+                                    </userDefinedRuntimeAttribute>
+                                    <userDefinedRuntimeAttribute type="number" keyPath="textVerticalOffset">
+                                        <integer key="value" value="10"/>
+                                    </userDefinedRuntimeAttribute>
+                                    <userDefinedRuntimeAttribute type="number" keyPath="textHorizontalOffset">
+                                        <real key="value" value="0.0"/>
+                                    </userDefinedRuntimeAttribute>
+                                </userDefinedRuntimeAttributes>
+                            </view>
+                            <button opaque="NO" contentMode="scaleToFill" fixedFrame="YES" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="fsc-C0-3qP">
+                                <rect key="frame" x="100" y="654" width="193" height="44"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <state key="normal" title="自分の曲を3曲選ぶ"/>
+                                <buttonConfiguration key="configuration" style="tinted" title="自分の曲を3曲選ぶ" cornerStyle="capsule"/>
+                                <connections>
+                                    <action selector="didTapChooseOwnSongsButton:" destination="6fY-if-Wq4" eventType="touchUpInside" id="fsc-Z0-P0j"/>
+                                </connections>
+                            </button>
+                            <button opaque="NO" contentMode="scaleToFill" fixedFrame="YES" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="exr-C0-3qP">
+                                <rect key="frame" x="86" y="708" width="221" height="44"/>
+                                <autoresizingMask key="autoresizingMask" flexibleMinX="YES" flexibleMaxX="YES" flexibleMinY="YES"/>
+                                <state key="normal" title="この曲と交換を申請する"/>
+                                <buttonConfiguration key="configuration" style="filled" title="この曲と交換を申請する" cornerStyle="capsule"/>
+                                <connections>
+                                    <action selector="didTapExchangeRequestButton:" destination="6fY-if-Wq4" eventType="touchUpInside" id="exr-Z0-P0j"/>
+                                </connections>
+                            </button>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="Mqy-Qp-G5p"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                    </view>
+                    <navigationItem key="navigationItem" id="jeq-rm-s2U"/>
+                    <connections>
+                        <outlet property="chooseOwnSongsButton" destination="fsc-C0-3qP" id="fsc-q0-Zee"/>
+                        <outlet property="exchangeRequestButton" destination="exr-C0-3qP" id="exr-q0-Zee"/>
+                        <outlet property="stickerView" destination="EU3-xg-Kaa" id="qrJ-p8-4a2"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="sph-HV-h2A" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="2014.5038167938931" y="1545.7746478873239"/>
+        </scene>
         <!--Tab Bar Controller-->
         <scene sceneID="crP-Nl-NzJ">
             <objects>
                 <tabBarController automaticallyAdjustsScrollViewInsets="NO" modalPresentationStyle="fullScreen" id="zsj-jP-E4S" sceneMemberID="viewController">
                     <toolbarItems/>
                     <tabBar key="tabBar" contentMode="scaleToFill" insetsLayoutMarginsFromSafeArea="NO" id="VeM-Pg-M5s">
+                        <rect key="frame" x="0.0" y="0.0" width="1000" height="1000"/>
                         <autoresizingMask key="autoresizingMask"/>
                         <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                     </tabBar>
                     <connections>
-                        <segue destination="BYZ-38-t0r" kind="relationship" relationship="viewControllers" id="wnU-9L-Elg"/>
-                        <segue destination="Po7-KI-Cbm" kind="relationship" relationship="viewControllers" id="xGg-OX-Zg2"/>
+                        <segue destination="Po7-KI-Cbm" kind="relationship" relationship="viewControllers" id="q7Y-bw-lQG"/>
+                        <segue destination="BYZ-38-t0r" kind="relationship" relationship="viewControllers" id="uEc-N0-wAr"/>
                     </connections>
                 </tabBarController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="TOK-sa-WhP" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>

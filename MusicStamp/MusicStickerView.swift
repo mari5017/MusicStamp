@@ -13,6 +13,34 @@ final class MusicStickerView: UIView {
         static let rotationAnimationKey = "recordRotationAnimation"
     }
 
+    @IBInspectable var recordVerticalOffset: CGFloat = 4 {
+        didSet {
+            recordTopConstraint?.constant = recordVerticalOffset
+            setNeedsLayout()
+        }
+    }
+
+    @IBInspectable var recordHorizontalOffset: CGFloat = 0 {
+        didSet {
+            recordCenterXConstraint?.constant = recordHorizontalOffset
+            setNeedsLayout()
+        }
+    }
+
+    @IBInspectable var textVerticalOffset: CGFloat = 10 {
+        didSet {
+            titleTopConstraint?.constant = textVerticalOffset
+            setNeedsLayout()
+        }
+    }
+
+    @IBInspectable var textHorizontalOffset: CGFloat = 0 {
+        didSet {
+            titleCenterXConstraint?.constant = textHorizontalOffset
+            setNeedsLayout()
+        }
+    }
+
     private let imageLoader = ArtworkImageLoader.shared
 
     private let recordShadowView = UIView()
@@ -23,6 +51,8 @@ final class MusicStickerView: UIView {
     private let labelOverlayView = UIView()
     private let playBadgeView = UIView()
     private let playImageView = UIImageView()
+    private let selectionBadgeView = UIView()
+    private let selectionImageView = UIImageView()
     private let titleLabel = UILabel()
     private let artistLabel = UILabel()
     private let grooveLayer = CAShapeLayer()
@@ -33,6 +63,10 @@ final class MusicStickerView: UIView {
     private let centerLabelMaskLayer = CAShapeLayer()
 
     private var imageLoadTask: Task<Void, Never>?
+    private var recordTopConstraint: NSLayoutConstraint?
+    private var recordCenterXConstraint: NSLayoutConstraint?
+    private var titleTopConstraint: NSLayoutConstraint?
+    private var titleCenterXConstraint: NSLayoutConstraint?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -54,10 +88,11 @@ final class MusicStickerView: UIView {
         updateRecordAppearance()
     }
 
-    func configure(with song: StickerSong, isPlaying: Bool) {
+    func configure(with song: StickerSong, isPlaying: Bool, isSelected: Bool = false) {
         titleLabel.text = song.title
         artistLabel.text = song.artistName.uppercased()
         setPlaying(isPlaying)
+        setSelected(isSelected)
         artworkImageView.image = nil
 
         imageLoadTask?.cancel()
@@ -87,6 +122,14 @@ final class MusicStickerView: UIView {
         }
     }
 
+    func setSelected(_ selected: Bool) {
+        selectionBadgeView.isHidden = !selected
+        recordView.layer.borderColor = selected
+            ? UIColor.systemPink.cgColor
+            : UIColor(red: 0.15, green: 0.15, blue: 0.17, alpha: 1.0).cgColor
+        recordView.layer.borderWidth = selected ? 5 : 3
+    }
+
     private func configureLayout() {
         translatesAutoresizingMaskIntoConstraints = false
         backgroundColor = .clear
@@ -103,6 +146,8 @@ final class MusicStickerView: UIView {
             labelOverlayView,
             playBadgeView,
             playImageView,
+            selectionBadgeView,
+            selectionImageView,
             titleLabel,
             artistLabel
         ].forEach {
@@ -115,6 +160,7 @@ final class MusicStickerView: UIView {
         recordShadowView.layer.shadowOpacity = 0.25
         recordShadowView.layer.shadowOffset = CGSize(width: 0, height: 9)
         recordShadowView.layer.shadowRadius = 16
+
 
         recordView.backgroundColor = UIColor(red: 0.09, green: 0.09, blue: 0.10, alpha: 1.0)
         recordView.isOpaque = false
@@ -167,6 +213,19 @@ final class MusicStickerView: UIView {
         playImageView.tintColor = UIColor(red: 0.50, green: 0.50, blue: 0.52, alpha: 1.0)
         playImageView.contentMode = .scaleAspectFit
 
+        selectionBadgeView.backgroundColor = .systemPink
+        selectionBadgeView.layer.borderWidth = 2
+        selectionBadgeView.layer.borderColor = UIColor.white.cgColor
+        selectionBadgeView.layer.shadowColor = UIColor.black.cgColor
+        selectionBadgeView.layer.shadowOpacity = 0.18
+        selectionBadgeView.layer.shadowOffset = CGSize(width: 0, height: 2)
+        selectionBadgeView.layer.shadowRadius = 4
+        selectionBadgeView.isHidden = true
+
+        selectionImageView.image = UIImage(systemName: "checkmark")
+        selectionImageView.tintColor = .white
+        selectionImageView.contentMode = .scaleAspectFit
+
         titleLabel.textAlignment = .center
         titleLabel.backgroundColor = .clear
         titleLabel.isOpaque = false
@@ -196,12 +255,36 @@ final class MusicStickerView: UIView {
         centerLabelView.addSubview(labelOverlayView)
         recordShadowView.addSubview(playBadgeView)
         playBadgeView.addSubview(playImageView)
+        recordShadowView.addSubview(selectionBadgeView)
+        selectionBadgeView.addSubview(selectionImageView)
         recordContentView.layer.addSublayer(topHighlightLayer)
         recordContentView.layer.addSublayer(sideHighlightLayer)
 
+        let recordTopConstraint = recordShadowView.topAnchor.constraint(
+            equalTo: topAnchor,
+            constant: recordVerticalOffset
+        )
+        let recordCenterXConstraint = recordShadowView.centerXAnchor.constraint(
+            equalTo: centerXAnchor,
+            constant: recordHorizontalOffset
+        )
+        self.recordTopConstraint = recordTopConstraint
+        self.recordCenterXConstraint = recordCenterXConstraint
+
+        let titleTopConstraint = titleLabel.topAnchor.constraint(
+            equalTo: recordShadowView.bottomAnchor,
+            constant: textVerticalOffset
+        )
+        let titleCenterXConstraint = titleLabel.centerXAnchor.constraint(
+            equalTo: recordShadowView.centerXAnchor,
+            constant: textHorizontalOffset
+        )
+        self.titleTopConstraint = titleTopConstraint
+        self.titleCenterXConstraint = titleCenterXConstraint
+
         NSLayoutConstraint.activate([
-            recordShadowView.topAnchor.constraint(equalTo: topAnchor, constant: 4),
-            recordShadowView.centerXAnchor.constraint(equalTo: centerXAnchor),
+            recordTopConstraint,
+            recordCenterXConstraint,
             recordShadowView.widthAnchor.constraint(equalTo: widthAnchor),
             recordShadowView.heightAnchor.constraint(equalTo: recordShadowView.widthAnchor),
 
@@ -240,13 +323,23 @@ final class MusicStickerView: UIView {
             playImageView.widthAnchor.constraint(equalTo: playBadgeView.widthAnchor, multiplier: 0.56),
             playImageView.heightAnchor.constraint(equalTo: playImageView.widthAnchor),
 
-            titleLabel.topAnchor.constraint(equalTo: recordShadowView.bottomAnchor, constant: 10),
-            titleLabel.leadingAnchor.constraint(equalTo: leadingAnchor),
-            titleLabel.trailingAnchor.constraint(equalTo: trailingAnchor),
+            selectionBadgeView.topAnchor.constraint(equalTo: recordShadowView.topAnchor, constant: 8),
+            selectionBadgeView.trailingAnchor.constraint(equalTo: recordShadowView.trailingAnchor, constant: -8),
+            selectionBadgeView.widthAnchor.constraint(equalToConstant: 28),
+            selectionBadgeView.heightAnchor.constraint(equalTo: selectionBadgeView.widthAnchor),
+
+            selectionImageView.centerXAnchor.constraint(equalTo: selectionBadgeView.centerXAnchor),
+            selectionImageView.centerYAnchor.constraint(equalTo: selectionBadgeView.centerYAnchor),
+            selectionImageView.widthAnchor.constraint(equalTo: selectionBadgeView.widthAnchor, multiplier: 0.52),
+            selectionImageView.heightAnchor.constraint(equalTo: selectionImageView.widthAnchor),
+
+            titleTopConstraint,
+            titleCenterXConstraint,
+            titleLabel.widthAnchor.constraint(equalTo: widthAnchor),
 
             artistLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 3),
-            artistLabel.leadingAnchor.constraint(equalTo: leadingAnchor),
-            artistLabel.trailingAnchor.constraint(equalTo: trailingAnchor),
+            artistLabel.centerXAnchor.constraint(equalTo: titleLabel.centerXAnchor),
+            artistLabel.widthAnchor.constraint(equalTo: titleLabel.widthAnchor),
             artistLabel.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor)
         ])
     }
@@ -287,6 +380,7 @@ final class MusicStickerView: UIView {
         centerLabelView.layer.mask = centerLabelMaskLayer
 
         playBadgeView.layer.cornerRadius = playBadgeView.bounds.width / 2
+        selectionBadgeView.layer.cornerRadius = selectionBadgeView.bounds.width / 2
         artworkImageView.layer.cornerRadius = artworkImageView.bounds.width / 2
     }
 
